@@ -16,6 +16,25 @@
 #      Repository:           n8n-nodes-reoon-email-verifier-aim
 #      Workflow filename:    publish.yml
 #      Environment:          (deixar em branco)
+#      Allowed actions:      npm publish
+#
+# ─── LIMITAÇÃO CONHECIDA: O PRIMEIRO PUBLISH ──────────────────────────────────
+#
+# O OIDC NÃO consegue publicar a primeira versão de um pacote. O npm exige que o
+# pacote já exista no registry para que suas Settings possam ser abertas e o
+# trusted publisher configurado — e sem trusted publisher o registry recusa o
+# publish. É um deadlock reconhecido: https://github.com/npm/cli/issues/8544
+#
+# `npm trust github` também não resolve: a documentação exige que "o pacote que
+# você está configurando já exista no registry".
+#
+# Comprovado neste repositório em 13/08/2026 (run 31725502813): a provenance foi
+# assinada e registrada no Sigstore normalmente, mas o PUT no registry devolveu
+# 404 por ausência de credencial.
+#
+# Portanto a versão 0.1.0 precisa de UM publish inicial autenticado por conta
+# npm (login humano + 2FA, não automatizável). A partir da 0.1.1 este workflow
+# publica sozinho via OIDC, sem nenhum token armazenado.
 #
 # ─── COMO PUBLICAR ────────────────────────────────────────────────────────────
 #
