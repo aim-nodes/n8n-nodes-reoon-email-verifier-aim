@@ -15,10 +15,12 @@
 		"preserveConstEnums": true,
 		"esModuleInterop": true,
 		"resolveJsonModule": true,
-		"incremental": true,
-		// Fora do outDir de propósito: senão o .tsbuildinfo (91 KB de metadados de
-		// build) acaba dentro de dist/ e é publicado junto no tarball do npm.
-		"tsBuildInfoFile": "./.tsbuildinfo",
+		// `incremental` fica desligado de propósito. Com ele ligado o tsc grava um
+		// .tsbuildinfo que, dentro de dist/, era publicado no tarball do npm (91 KB
+		// de metadados de build) e, fora de dist/, sobrevivia à limpeza do
+		// `n8n-node build` — o tsc concluía que nada mudou e não emitia nada,
+		// deixando dist/ vazio. O build completo leva ~2s, então não há o que ganhar.
+		"incremental": false,
 		"declaration": true,
 		"sourceMap": true,
 		"skipLibCheck": true,
