@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 'lts/*'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run lint
+        run: npm run lint
+
+      - name: Run build
+        run: npm run build
+
+      - name: Run tests
+        run: npm test
+
+      # Empacota e inspeciona o tarball para garantir que nada além de dist,
+      # README e LICENSE seja publicado.
+      - name: Validate package contents
+        run: |
+          npm pack --dry-run --json > pack.json
+          node -e "
+            const files = require('./pack.json')[0].files.map(f => f.path);
+            const unexpected = files.filter(f =>
+              (!f.startsWith('dist/') && !['package.json', 'README.md', 'LICENSE.md'].includes(f))
+              || f.endsWith('.tsbuildinfo')
+            );
+            if (unexpected.length) {
+              console.error('Unexpected files in the package tarball:', unexpected);
+              process.exit(1);
+            }
+            const required = [
+              'dist/nodes/ReoonEmailVerifier/ReoonEmailVerifier.node.js',
+              'dist/credentials/ReoonEmailVerifierApi.credentials.js',
+              'dist/icons/reoonEmailVerifier.svg',
+            ];
+            const missing = required.filter(f => !files.includes(f));
+            if (missing.length) {
+              console.error('Missing required files in the package tarball:', missing);
+              process.exit(1);
+            }
+            console.log('Package contents OK:', files.length, 'files');
+          "
+
+      # Rede de segurança: nenhuma chave de API real pode entrar no repositório.
+      - name: Scan for credential-shaped strings
+        run: |
+          if grep -rIn --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=.git \
+              -E '(api[_-]?key|secret|token)[[:space:]]*[:=][[:space:]]*["'"'"'][A-Za-z0-9_-]{16,}' . \
+              | grep -viE '(fake|test|example|placeholder|REDACTED|credentials\.apiKey)'; then
+            echo "Possible credential found in the repository."
+            exit 1
+          fi
+          echo "No credential-shaped strings found."

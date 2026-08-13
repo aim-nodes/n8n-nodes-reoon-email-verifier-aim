@@ -1,0 +1,75 @@
+# Publica este community node no npm a cada push de tag de versão.
+#
+# A partir de 1 de maio de 2026 o n8n exige que community nodes sejam publicados
+# via GitHub Actions com npm provenance. Este workflow atende a esse requisito:
+# a provenance permite verificar criptograficamente que o pacote foi construído
+# por este workflow, a partir deste repositório e deste commit.
+#
+# ─── CONFIGURAÇÃO ÚNICA (OIDC Trusted Publishing) ─────────────────────────────
+#
+# Não existe token npm neste repositório. A autenticação usa o token OIDC do
+# próprio GitHub Actions, trocado por credencial de publicação no npm.
+#
+#   1. npmjs.com → o pacote → Settings → Trusted publishing
+#   2. "Add a publisher" → GitHub Actions
+#   3. Organization or user: aim-nodes
+#      Repository:           n8n-nodes-reoon-email-verifier-aim
+#      Workflow filename:    publish.yml
+#      Environment:          (deixar em branco)
+#
+# ─── COMO PUBLICAR ────────────────────────────────────────────────────────────
+#
+#   git tag 0.1.0 && git push origin 0.1.0
+#
+# Ou, para um release interativo com changelog e bump de versão:
+#
+#   npm run release
+#
+# ─── O QUE `npm run release` FAZ AQUI ─────────────────────────────────────────
+#
+# `n8n-node release` detecta GITHUB_ACTIONS e, nesse modo, roda lint e build e
+# publica com NPM_CONFIG_PROVENANCE=true. Localmente ele faria o fluxo
+# interativo de bump/tag/push.
+
+name: Publish
+
+on:
+  push:
+    tags:
+      - '*.*.*'
+
+jobs:
+  publish:
+    name: Publish to npm
+    runs-on: ubuntu-latest
+
+    permissions:
+      # Necessário para emitir o token OIDC do Trusted Publishing e da provenance.
+      id-token: write
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          registry-url: 'https://registry.npmjs.org'
+
+      # O Trusted Publishing por OIDC exige npm 11.5.1 ou mais recente.
+      - name: Update npm
+        run: npm install -g npm@latest
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Gate: nada é publicado com a suíte vermelha.
+      - name: Run tests
+        run: npm test
+
+      - name: Release
+        # Roda lint e build e publica com provenance. Sem NPM_TOKEN: a
+        # autenticação vem do OIDC configurado como Trusted Publisher no npm.
+        run: npm run release
