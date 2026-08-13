@@ -5,36 +5,35 @@
 # a provenance permite verificar criptograficamente que o pacote foi construído
 # por este workflow, a partir deste repositório e deste commit.
 #
-# ─── CONFIGURAÇÃO ÚNICA (OIDC Trusted Publishing) ─────────────────────────────
+# ─── AUTENTICAÇÃO: OIDC Trusted Publishing (já configurado) ───────────────────
 #
-# Não existe token npm neste repositório. A autenticação usa o token OIDC do
-# próprio GitHub Actions, trocado por credencial de publicação no npm.
+# Não existe token npm neste repositório e não deve existir. A autenticação usa
+# o token OIDC do próprio GitHub Actions, trocado por credencial de publicação
+# no npm.
 #
-#   1. npmjs.com → o pacote → Settings → Trusted publishing
-#   2. "Add a publisher" → GitHub Actions
-#   3. Organization or user: aim-nodes
-#      Repository:           n8n-nodes-reoon-email-verifier-aim
-#      Workflow filename:    publish.yml
-#      Environment:          (deixar em branco)
-#      Allowed actions:      npm publish
+# O trusted publisher foi criado em 13/08/2026 com:
 #
-# ─── LIMITAÇÃO CONHECIDA: O PRIMEIRO PUBLISH ──────────────────────────────────
+#   npm trust github n8n-nodes-reoon-email-verifier-aim \
+#     --repository aim-nodes/n8n-nodes-reoon-email-verifier-aim \
+#     --file publish.yml --allow-publish
 #
-# O OIDC NÃO consegue publicar a primeira versão de um pacote. O npm exige que o
-# pacote já exista no registry para que suas Settings possam ser abertas e o
-# trusted publisher configurado — e sem trusted publisher o registry recusa o
-# publish. É um deadlock reconhecido: https://github.com/npm/cli/issues/8544
+# Para inspecionar ou revogar:  npm trust list n8n-nodes-reoon-email-verifier-aim
 #
-# `npm trust github` também não resolve: a documentação exige que "o pacote que
-# você está configurando já exista no registry".
+# ATENÇÃO: o vínculo é com o NOME deste arquivo (publish.yml) e com este
+# repositório. Renomear o arquivo ou mover o repositório quebra a publicação até
+# o trusted publisher ser recriado.
 #
-# Comprovado neste repositório em 13/08/2026 (run 31725502813): a provenance foi
-# assinada e registrada no Sigstore normalmente, mas o PUT no registry devolveu
-# 404 por ausência de credencial.
+# ─── POR QUE A 0.1.0 NÃO SAIU DAQUI ───────────────────────────────────────────
 #
-# Portanto a versão 0.1.0 precisa de UM publish inicial autenticado por conta
-# npm (login humano + 2FA, não automatizável). A partir da 0.1.1 este workflow
-# publica sozinho via OIDC, sem nenhum token armazenado.
+# O OIDC não consegue publicar a PRIMEIRA versão de um pacote: o npm exige que o
+# pacote já exista no registry para aceitar um trusted publisher, e sem trusted
+# publisher recusa o publish. Deadlock reconhecido em
+# https://github.com/npm/cli/issues/8544 — `npm trust` tem a mesma exigência.
+#
+# Comprovado aqui no run 31725502813: a provenance foi assinada e registrada no
+# Sigstore normalmente, e só o PUT no registry devolveu 404 por falta de
+# credencial. A 0.1.0 foi publicada uma única vez por conta autenticada; da
+# 0.1.1 em diante este workflow publica sozinho.
 #
 # ─── COMO PUBLICAR ────────────────────────────────────────────────────────────
 #

@@ -1,6 +1,6 @@
 {
 	"name": "n8n-nodes-reoon-email-verifier-aim",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"description": "n8n community node for the official Reoon Email Verifier API: single Quick/Power verification, bulk task creation and results, and account balance.",
 	"license": "MIT",
 	"homepage": "https://github.com/aim-nodes/n8n-nodes-reoon-email-verifier-aim#readme",
