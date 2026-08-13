@@ -1,0 +1,12 @@
+dist
+node_modules
+*.tgz
+.tsbuildinfo
+*.tsbuildinfo
+coverage
+
+# Nunca versionar credenciais reais da Reoon ou de qualquer outro servico.
+.env
+.env.*
+!.env.example
+*.local.json
