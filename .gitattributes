@@ -1,0 +1,4 @@
+# O Prettier deste projeto usa endOfLine: lf e a CI roda em Linux.
+# Normalizar aqui evita que um checkout no Windows gere diffs de fim de linha.
+* text=auto eol=lf
+*.svg text eol=lf
