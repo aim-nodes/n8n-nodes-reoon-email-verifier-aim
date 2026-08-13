@@ -37,6 +37,10 @@ on:
   push:
     tags:
       - '*.*.*'
+  # Permite repetir a publicação de um commit já marcado sem precisar apagar e
+  # recriar a tag — útil quando o publish falha por configuração do registry e
+  # não por um problema no código.
+  workflow_dispatch:
 
 jobs:
   publish:
