@@ -1,0 +1,18 @@
+{
+	"node": "n8n-nodes-base.reoonEmailVerifier",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": ["Marketing", "Data & Storage"],
+	"resources": {
+		"credentialDocumentation": [
+			{
+				"url": "https://github.com/aim-nodes/n8n-nodes-reoon-email-verifier-aim?tab=readme-ov-file#credential"
+			}
+		],
+		"primaryDocumentation": [
+			{
+				"url": "https://github.com/aim-nodes/n8n-nodes-reoon-email-verifier-aim?tab=readme-ov-file"
+			}
+		]
+	}
+}
